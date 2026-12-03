@@ -7,7 +7,7 @@ Future<void> main() async {
   runApp(const StoreItApp());
 }
 
-class StoreItApp extends StatelessWidget {
+final class StoreItApp extends StatelessWidget {
   const StoreItApp({super.key});
 
   @override
@@ -22,7 +22,7 @@ class StoreItApp extends StatelessWidget {
   }
 }
 
-class StoreItHomePage extends StatelessWidget {
+final class StoreItHomePage extends StatelessWidget {
   const StoreItHomePage({super.key});
 
   @override

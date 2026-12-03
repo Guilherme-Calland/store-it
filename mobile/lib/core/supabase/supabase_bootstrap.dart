@@ -2,7 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:mobile/core/config/supabase_config.dart';
 
-class SupabaseBootstrap {
+final class SupabaseBootstrap {
   static Future<void> initialize() async {
     SupabaseConfig.ensureConfigured();
 
