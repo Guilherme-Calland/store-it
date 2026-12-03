@@ -51,4 +51,4 @@ Both apps talk to the same Supabase project (free plan). There is no separate AP
 
 ## Status
 
-The household schema lives in [supabase/migrations](supabase/migrations). The mobile and web apps are not scaffolded yet.
+The household schema lives in [supabase/migrations](supabase/migrations). [mobile/](mobile/) is a Flutter placeholder (default template). The web app is not scaffolded yet.
