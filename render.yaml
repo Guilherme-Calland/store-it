@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: store-it-api
+    runtime: docker
+    dockerfilePath: api/Dockerfile
+    dockerContext: api
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: STORE_IT_SUPABASE_URL
+        sync: false
+      - key: STORE_IT_SUPABASE_ANON_KEY
+        sync: false
+      - key: STORE_IT_SUPABASE_JWT_ISSUER
+        sync: false
+      - key: STORE_IT_SUPABASE_JWKS_URL
+        sync: false

@@ -10,7 +10,7 @@ A place can sit inside another place, so a drawer can live in a closet, and that
 
 **Location.** A named place in a household. It may have a parent location. Together, locations form a tree. Two roots are siblings with no parent.
 
-**Item.** A named thing in one location, plus an optional note about it.
+**Item.** A named thing, plus an optional note about it. It usually sits in one location; `location_id` may be null when it is **out of storage** (taken out, but not deleted from the catalog).
 
 **Change.** When something is relocated or soft-deleted, the database adds a history row: who did it, when, and for a move, from where and to where. Creates and renames do not appear in that log.
 
@@ -19,7 +19,7 @@ Every row has `created_at`, `updated_at`, and `deleted_at`. Delete means setting
 ## Rules
 
 - Two locations may share a name when their parents differ. Two locations with the same parent may not, including two roots. Soft-deleted locations do not hold the name.
-- Two items may share a name when their locations differ. Two items in the same location may not. Soft-deleted items do not hold the name.
+- Two items may share a name when their locations differ. Two items in the same location may not. Soft-deleted items do not hold the name. Only one live item with the same name may be out of storage per household.
 - A location that still has items cannot be deleted.
 - Items in a child location also block deletion of every ancestor. Emptying only the parent is not enough if a descendant still holds something.
 
@@ -33,9 +33,10 @@ One repository, three folders, one backend.
 | --- | --- |
 | `mobile/` | Flutter app |
 | `web/` | Angular app |
+| `api/` | Optional Quarkus API (validates Supabase JWT, forwards to PostgREST) |
 | `supabase/` | PostgreSQL, the generated API, and auth |
 
-Both apps talk to the same Supabase project (free plan). There is no separate API server.
+Both apps talk to the same Supabase project (free plan). [api/](api/) is an optional hosted HTTP layer (for example on Render); mobile can keep using Supabase directly.
 
 ## Not in the first build
 
@@ -49,6 +50,18 @@ Both apps talk to the same Supabase project (free plan). There is no separate AP
 
 **Delete household.** A household can be deleted. Who may do that is still open: an admin, any member, or every member agreeing first.
 
+**Item lookup reminder.** After someone checks where an item is, they may have taken it out. The next day, remind them to update the catalog only if they have not already removed, relocated, or updated that item.
+
+**Out of storage (apps).** UI to mark an item out of storage and put it back is not built yet; the schema allows `location_id` null.
+
+**Permanently delete items (apps).** Users can remove an item from the catalog for good; the server keeps a soft-deleted row (`deleted_at`), not a hard delete.
+
 ## Status
 
-The household schema lives in [supabase/migrations](supabase/migrations). [mobile/](mobile/) is a Flutter placeholder (default template). The web app is not scaffolded yet.
+The household schema is in [supabase/migrations](supabase/migrations) and linked to the hosted Supabase project. [mobile/](mobile/) has authentication domain and data layers (Supabase); presentation (screens) is not built yet. [api/](api/) is a Quarkus service with health, profile, and households reads—not deployed publicly yet. The web app is not scaffolded yet.
+
+## Immediate next steps
+
+1. **Run the public free API** — Deploy [api/](api/) to Render (free tier) using [render.yaml](render.yaml) and the four `STORE_IT_SUPABASE_*` variables from [api/env.example](api/env.example). Confirm `GET /health` on the Render URL.
+2. **Test in Postman** — Import [api/postman/store-it-api.postman_collection.json](api/postman/store-it-api.postman_collection.json). Set collection variables (`apiBaseUrl`, Supabase URL, anon key, test user). Run **Supabase sign in**, then **Profile** and **Households**. Details in [api/README.md](api/README.md).
+3. **Login and register flow (mobile)** — Add sign-in and sign-up screens and wire them to the existing use cases (`SignIn`, `SignUp`, `GetCurrentUser`) and Supabase bootstrap in [mobile/](mobile/). Auth stays on Supabase; the API does not need its own login endpoints for this step.

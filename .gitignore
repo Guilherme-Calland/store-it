@@ -1,1 +1,16 @@
 .cursor/rules/
+
+# Supabase CLI — local link, start, caches
+supabase/.branches/
+supabase/.temp/
+
+# Secrets
+.env
+.env.*
+!**/env.example
+
+# IDE (per-developer)
+.vscode/
+
+# OS
+.DS_Store

@@ -1,17 +1,13 @@
-# mobile
+# Store it (mobile)
 
-A new Flutter project.
+Flutter app for the household catalog. Auth domain and data layers call Supabase directly.
 
-## Getting Started
+## Immediate next step: login and register
 
-This project is a starting point for a Flutter application.
+After the [API](../api/) is deployed and checked in Postman (see [repo README](../README.md)), implement the **presentation** flow here:
 
-A few resources to get you started if this is your first Flutter project:
+- Sign-in and sign-up screens
+- Wire to `SignIn`, `SignUp`, `GetCurrentUser`, and `SignOut` use cases
+- Initialize Supabase in `main` via `SupabaseBootstrap` and `dart_defines.json` (see `dart_defines.example.json`)
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Integration tests: `flutter test test/integration --dart-define-from-file=dart_defines.json`
