@@ -8,10 +8,8 @@
 FROM maven:3.9.11-eclipse-temurin-21 AS build
 WORKDIR /build
 COPY pom.xml .
-COPY .mvn .mvn
-COPY mvnw .
 COPY src ./src
-RUN chmod +x mvnw && ./mvnw -q package -DskipTests
+RUN mvn -B -q package -DskipTests
 
 FROM registry.access.redhat.com/ubi10/openjdk-21-runtime:1.24
 

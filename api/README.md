@@ -59,7 +59,7 @@ Free instances may sleep when idle; the first request after sleep can be slow.
 
 1. Push this repo to GitHub (if it is not there yet).
 2. In [Render](https://render.com), **New → Blueprint** or **Web Service** and point at the repo.
-3. Use [render.yaml](../render.yaml): Docker context `api`, health check `/health`, **Free** plan.
+3. **Docker:** set **Root directory** to `api`, **Dockerfile** to `Dockerfile` (or use [render.yaml](../render.yaml) with context `api`). Health check `/health`, **Free** plan.
 4. Set environment variables (from Supabase **Settings → API**):
    - `STORE_IT_SUPABASE_URL` — Project URL (`https://<ref>.supabase.co`)
    - `STORE_IT_SUPABASE_ANON_KEY` — anon / publishable key
