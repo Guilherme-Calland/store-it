@@ -19,7 +19,6 @@ import com.storeit.web.BadRequestException;
 import com.storeit.web.InvalidCredentialsException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -35,15 +34,9 @@ class AuthServiceTest {
 	@Mock
 	SupabaseSettings supabaseSettings;
 
-	AuthService authService;
-
-	@BeforeEach
-	void setUp() {
-		authService = new AuthService(authClient, supabaseSettings, new SupabaseAuthErrors());
-	}
-
 	@Test
 	void login_returnsSessionWhenSupabaseSucceeds() {
+		AuthService authService = authService();
 		when(supabaseSettings.anonKey()).thenReturn(ANON_KEY);
 		when(authClient.loginWithPassword(eq(SupabaseAuthPaths.GRANT_TYPE_PASSWORD), eq(ANON_KEY),
 				any(SupabaseEmailPasswordBody.class)))
@@ -61,6 +54,7 @@ class AuthServiceTest {
 
 	@Test
 	void login_rejectsBlankLogin() {
+		AuthService authService = authService();
 		BadRequestException thrown = assertThrows(BadRequestException.class,
 				() -> authService.login(new LoginRequest("  ", "secret")));
 		assertEquals("login and password are required", thrown.getMessage());
@@ -83,5 +77,9 @@ class AuthServiceTest {
 				() -> service.login(new LoginRequest("a@b.com", "wrong")));
 
 		assertEquals("Invalid login credentials", thrown.getMessage());
+	}
+
+	private AuthService authService() {
+		return new AuthService(authClient, supabaseSettings, new SupabaseAuthErrors());
 	}
 }
