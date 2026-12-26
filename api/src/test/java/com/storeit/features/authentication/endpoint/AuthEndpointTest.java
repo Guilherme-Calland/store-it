@@ -24,7 +24,7 @@ class AuthEndpointTest {
 
 	@Test
 	void login_returnsSessionJson() {
-		when(authClient.signInWithPassword(any(), any(), any(SupabaseEmailPasswordBody.class))).thenReturn(
+		when(authClient.loginWithPassword(any(), any(), any(SupabaseEmailPasswordBody.class))).thenReturn(
 				new SupabaseTokenResponse("token-abc", null, new SupabaseAuthUserResponse("uuid-1", "user@test.com")));
 
 		given().contentType("application/json").body("""

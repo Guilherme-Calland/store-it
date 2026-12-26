@@ -20,12 +20,12 @@ public interface SupabaseAuthClient {
 	@Path(SupabaseAuthPaths.TOKEN)
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
-	SupabaseTokenResponse signInWithPassword(@QueryParam("grant_type") String grantType,
+	SupabaseTokenResponse loginWithPassword(@QueryParam("grant_type") String grantType,
 			@HeaderParam("apikey") String apiKey, SupabaseEmailPasswordBody body);
 
 	@POST
-	@Path(SupabaseAuthPaths.SIGNUP)
+	@Path(SupabaseAuthPaths.REGISTER)
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
-	SupabaseTokenResponse signUp(@HeaderParam("apikey") String apiKey, SupabaseEmailPasswordBody body);
+	SupabaseTokenResponse register(@HeaderParam("apikey") String apiKey, SupabaseEmailPasswordBody body);
 }

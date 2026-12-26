@@ -7,8 +7,8 @@ Quarkus service that sits **alongside** Supabase: it verifies Supabase access to
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | `GET` | `/health` | No | Liveness for Render and probes |
-| `POST` | `/api/v1/auth/login` | No | Sign in (`login`, `password`) → Supabase session tokens |
-| `POST` | `/api/v1/auth/register` | No | Sign up (`login`, `password`) → session when Supabase returns one |
+| `POST` | `/api/v1/auth/login` | No | Login (`login`, `password`) → Supabase session tokens |
+| `POST` | `/api/v1/auth/register` | No | Register (`login`, `password`) → session when Supabase returns one |
 | `GET` | `/api/v1/profile` | Bearer (Supabase JWT) | Current user profile |
 | `GET` | `/api/v1/households` | Bearer | Households the user belongs to |
 
@@ -89,4 +89,4 @@ The API only forwards to PostgREST; it does not own schema. Before deploy, ensur
 
 ### 3. Login and register (mobile, next)
 
-Build Flutter sign-in and sign-up UI in [mobile/](../mobile/) using existing `SignIn` / `SignUp` use cases. No new API routes required for auth until you choose to route mobile traffic through this service.
+Build Flutter login and register UI in [mobile/](../mobile/) using existing `SignIn` / `SignUp` use cases. No new API routes required for auth until you choose to route mobile traffic through this service.

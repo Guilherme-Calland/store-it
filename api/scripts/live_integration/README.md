@@ -50,4 +50,4 @@ Exit code `0` if all pass; `1` on failure.
 
 ## Supabase email confirmation
 
-If sign-up requires confirmed email, step 2 may return 401/400 without `accessToken`. Step 3 (login) still runs; it will fail until the user is confirmed. Turn off confirm for dev or confirm the test inbox if you use a real domain.
+If register requires confirmed email, step 2 may return 401/400 without `accessToken`. Step 3 (login) still runs; it will fail until the user is confirmed. Turn off confirm for dev or confirm the test inbox if you use a real domain.

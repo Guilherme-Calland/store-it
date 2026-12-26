@@ -45,7 +45,7 @@ class AuthServiceTest {
 	@Test
 	void login_returnsSessionWhenSupabaseSucceeds() {
 		when(supabaseSettings.anonKey()).thenReturn(ANON_KEY);
-		when(authClient.signInWithPassword(eq(SupabaseAuthPaths.GRANT_TYPE_PASSWORD), eq(ANON_KEY),
+		when(authClient.loginWithPassword(eq(SupabaseAuthPaths.GRANT_TYPE_PASSWORD), eq(ANON_KEY),
 				any(SupabaseEmailPasswordBody.class)))
 				.thenReturn(new SupabaseTokenResponse("access", "refresh",
 						new SupabaseAuthUserResponse("user-id", "a@b.com")));
@@ -55,7 +55,7 @@ class AuthServiceTest {
 		assertEquals("access", session.accessToken());
 		assertEquals("user-id", session.userId());
 		assertEquals("a@b.com", session.login());
-		verify(authClient).signInWithPassword(eq(SupabaseAuthPaths.GRANT_TYPE_PASSWORD), eq(ANON_KEY),
+		verify(authClient).loginWithPassword(eq(SupabaseAuthPaths.GRANT_TYPE_PASSWORD), eq(ANON_KEY),
 				any(SupabaseEmailPasswordBody.class));
 	}
 
@@ -74,7 +74,7 @@ class AuthServiceTest {
 		when(supabaseSettings.anonKey()).thenReturn(ANON_KEY);
 		WebApplicationException failure = new WebApplicationException(
 				Response.status(400).entity("{\"message\":\"Invalid login credentials\"}").build());
-		when(authClient.signInWithPassword(eq(SupabaseAuthPaths.GRANT_TYPE_PASSWORD), eq(ANON_KEY),
+		when(authClient.loginWithPassword(eq(SupabaseAuthPaths.GRANT_TYPE_PASSWORD), eq(ANON_KEY),
 				any(SupabaseEmailPasswordBody.class))).thenThrow(failure);
 		when(supabaseAuthErrors.toInvalidCredentials(failure))
 				.thenReturn(new InvalidCredentialsException("Invalid login credentials"));

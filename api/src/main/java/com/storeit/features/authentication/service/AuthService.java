@@ -29,28 +29,28 @@ public class AuthService {
 
 	public AuthSessionResponse login(LoginRequest request) {
 		validateRequest(request);
-		SupabaseTokenResponse tokenResponse = signInWithPassword(request);
+		SupabaseTokenResponse tokenResponse = loginWithPassword(request);
 		return sessionFrom(tokenResponse);
 	}
 
 	public AuthSessionResponse register(LoginRequest request) {
 		validateRequest(request);
-		SupabaseTokenResponse tokenResponse = signUp(request);
+		SupabaseTokenResponse tokenResponse = registerWithPassword(request);
 		return sessionFrom(tokenResponse);
 	}
 
-	private SupabaseTokenResponse signInWithPassword(LoginRequest request) {
+	private SupabaseTokenResponse loginWithPassword(LoginRequest request) {
 		try {
-			return authClient.signInWithPassword(SupabaseAuthPaths.GRANT_TYPE_PASSWORD, supabaseSettings.anonKey(),
+			return authClient.loginWithPassword(SupabaseAuthPaths.GRANT_TYPE_PASSWORD, supabaseSettings.anonKey(),
 					toSupabaseBody(request));
 		} catch (WebApplicationException exception) {
 			throw supabaseAuthErrors.toInvalidCredentials(exception);
 		}
 	}
 
-	private SupabaseTokenResponse signUp(LoginRequest request) {
+	private SupabaseTokenResponse registerWithPassword(LoginRequest request) {
 		try {
-			return authClient.signUp(supabaseSettings.anonKey(), toSupabaseBody(request));
+			return authClient.register(supabaseSettings.anonKey(), toSupabaseBody(request));
 		} catch (WebApplicationException exception) {
 			throw supabaseAuthErrors.toInvalidCredentials(exception);
 		}
@@ -68,7 +68,7 @@ public class AuthService {
 
 	private AuthSessionResponse sessionFrom(SupabaseTokenResponse tokenResponse) {
 		if (tokenResponse == null || isBlank(tokenResponse.accessToken())) {
-			throw new InvalidCredentialsException("Sign up did not return a session. Confirm email may be required.");
+			throw new InvalidCredentialsException("Register did not return a session. Confirm email may be required.");
 		}
 
 		String login = resolveLogin(tokenResponse);
