@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Store it API",
-    "description": "Health and v1 routes. Set `apiBaseUrl` to your Render URL or `http://localhost:8080`. Use **Supabase sign in** to fill `accessToken`, or paste a token from the mobile app.",
+    "description": "Health and v1 routes. Set `apiBaseUrl` to your Render URL or `http://localhost:8080`. Run **Login** to set `accessToken`, then **Profile** and **Households**.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -10,19 +10,11 @@
       "value": "http://localhost:8080"
     },
     {
-      "key": "supabaseUrl",
-      "value": "https://your-project-ref.supabase.co"
-    },
-    {
-      "key": "supabaseAnonKey",
-      "value": ""
-    },
-    {
       "key": "accessToken",
       "value": ""
     },
     {
-      "key": "testEmail",
+      "key": "testLogin",
       "value": ""
     },
     {
@@ -40,6 +32,68 @@
             "method": "GET",
             "header": [],
             "url": "{{apiBaseUrl}}/health"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.accessToken) {",
+                  "  pm.collectionVariables.set('accessToken', json.accessToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{testLogin}}\",\n  \"password\": \"{{testPassword}}\"\n}"
+            },
+            "url": "{{apiBaseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.accessToken) {",
+                  "  pm.collectionVariables.set('accessToken', json.accessToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{testLogin}}\",\n  \"password\": \"{{testPassword}}\"\n}"
+            },
+            "url": "{{apiBaseUrl}}/api/v1/auth/register"
           }
         },
         {
@@ -66,67 +120,6 @@
               }
             ],
             "url": "{{apiBaseUrl}}/api/v1/households"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Supabase Auth (token for API)",
-      "item": [
-        {
-          "name": "Sign in (password grant)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "const json = pm.response.json();",
-                  "if (json.access_token) {",
-                  "  pm.collectionVariables.set('accessToken', json.access_token);",
-                  "}"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "apikey",
-                "value": "{{supabaseAnonKey}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}"
-            },
-            "url": "{{supabaseUrl}}/auth/v1/token?grant_type=password"
-          }
-        },
-        {
-          "name": "Sign up",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "apikey",
-                "value": "{{supabaseAnonKey}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}"
-            },
-            "url": "{{supabaseUrl}}/auth/v1/signup"
           }
         }
       ]

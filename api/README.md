@@ -7,6 +7,8 @@ Quarkus service that sits **alongside** Supabase: it verifies Supabase access to
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | `GET` | `/health` | No | Liveness for Render and probes |
+| `POST` | `/api/v1/auth/login` | No | Sign in (`login`, `password`) → Supabase session tokens |
+| `POST` | `/api/v1/auth/register` | No | Sign up (`login`, `password`) → session when Supabase returns one |
 | `GET` | `/api/v1/profile` | Bearer (Supabase JWT) | Current user profile |
 | `GET` | `/api/v1/households` | Bearer | Households the user belongs to |
 
@@ -55,6 +57,10 @@ Free instances may sleep when idle; the first request after sleep can be slow.
 
 ## Immediate next steps
 
+### 0. Same Supabase project as migrations
+
+The API only forwards to PostgREST; it does not own schema. Before deploy, ensure hosted [supabase/migrations](../supabase/migrations) history matches the repo (`supabase migration list --remote`) and that these env vars use **that** project’s URL and anon key—not a different ref.
+
 ### 1. Deploy the public API (Render, free)
 
 1. Push this repo to GitHub (if it is not there yet).
@@ -74,8 +80,8 @@ Free instances may sleep when idle; the first request after sleep can be slow.
    - `apiBaseUrl` — your Render URL (no trailing slash) or `http://localhost:8080`
    - `supabaseUrl`, `supabaseAnonKey` — same project as the API env vars
    - `testEmail`, `testPassword` — a user in Supabase Auth
-3. Run **Supabase Auth → Sign in**; the test script sets `accessToken`.
-4. Run **API → Profile** and **Households**; expect `200` and JSON arrays/objects.
+3. Set `testLogin` and `testPassword` (Supabase Auth user). Run **API → Login**; the test script sets `accessToken`.
+4. Run **Profile** and **Households**; expect `200` and JSON arrays/objects.
 
 ### 3. Login and register (mobile, next)
 

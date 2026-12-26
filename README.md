@@ -27,7 +27,7 @@ Example: `Bedroom` contains `Closet`, and `Closet` holds a coat. `Bedroom` canno
 
 ## Apps
 
-One repository, three folders, one backend.
+One repository, four folders, one Supabase backend.
 
 | Folder | Role |
 | --- | --- |
@@ -58,10 +58,11 @@ Both apps talk to the same Supabase project (free plan). [api/](api/) is an opti
 
 ## Status
 
-The household schema is in [supabase/migrations](supabase/migrations) and linked to the hosted Supabase project. [mobile/](mobile/) has authentication domain and data layers (Supabase); presentation (screens) is not built yet. [api/](api/) is a Quarkus service with health, profile, and households reads—not deployed publicly yet. The web app is not scaffolded yet.
+The household schema is in [supabase/migrations](supabase/migrations) and linked to the hosted Supabase project. [mobile/](mobile/) has authentication domain and data layers (Supabase); presentation (screens) is not built yet. [api/](api/) is a Quarkus service with health, login/register, profile, and household list endpoints—not deployed publicly yet. The web app is not scaffolded yet.
 
 ## Immediate next steps
 
-1. **Run the public free API** — Deploy [api/](api/) to Render (free tier) using [render.yaml](render.yaml) and the four `STORE_IT_SUPABASE_*` variables from [api/env.example](api/env.example). Confirm `GET /health` on the Render URL.
-2. **Test in Postman** — Import [api/postman/store-it-api.postman_collection.json](api/postman/store-it-api.postman_collection.json). Set collection variables (`apiBaseUrl`, Supabase URL, anon key, test user). Run **Supabase sign in**, then **Profile** and **Households**. Details in [api/README.md](api/README.md).
-3. **Login and register flow (mobile)** — Add sign-in and sign-up screens and wire them to the existing use cases (`SignIn`, `SignUp`, `GetCurrentUser`) and Supabase bootstrap in [mobile/](mobile/). Auth stays on Supabase; the API does not need its own login endpoints for this step.
+1. **Align database migration history with the repo** — Hosted Supabase must track the same versions as [supabase/migrations](supabase/migrations). Link the project (`supabase link`), then confirm `supabase migration list --remote` matches local files. If schema was applied in the SQL editor, baseline with `supabase migration repair <version> --status applied --remote` per file (do not re-paste SQL). New schema changes: add a timestamped migration in the repo and run `supabase db push --remote`. The API’s `STORE_IT_SUPABASE_*` env vars (Render and [api/.env](api/.env)) must point at **that same** Supabase project.
+2. **Run the public free API** — Deploy [api/](api/) to Render (free tier) using [render.yaml](render.yaml) and the four `STORE_IT_SUPABASE_*` variables from [api/env.example](api/env.example). **Docker:** root directory `api`, Dockerfile `Dockerfile` (or Blueprint from `render.yaml`). Confirm `GET /health` on the Render URL.
+3. **Test in Postman** — Import [api/postman/store-it-api.postman_collection.json](api/postman/store-it-api.postman_collection.json). Set `apiBaseUrl`, `testLogin`, and `testPassword`. Run **Login**, then **Profile** and **Households**. Details in [api/README.md](api/README.md).
+4. **Login and register (mobile)** — Add sign-in and sign-up screens in [mobile/](mobile/) and wire them to the existing use cases (`SignIn`, `SignUp`, `GetCurrentUser`) and Supabase bootstrap. The API already exposes `POST /api/v1/auth/login` and `/register` for Postman and other clients; mobile can keep Supabase direct or switch to the API later.
