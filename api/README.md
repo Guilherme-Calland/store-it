@@ -44,6 +44,10 @@ export $(grep -v '^#' .env | xargs)   # after you create .env
 ```shell
 ./mvnw test
 ./mvnw -q spotless:apply
+
+### Live integration (Render + real Supabase)
+
+See [scripts/live_integration/README.md](scripts/live_integration/README.md). Python runner: register → login → profile → households against `STORE_IT_API_BASE_URL`.
 ```
 
 ## Deploy on Render

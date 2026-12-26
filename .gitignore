@@ -14,3 +14,7 @@ supabase/.temp/
 
 # OS
 .DS_Store
+
+# Python live integration venv
+api/scripts/**/.venv/
+api/scripts/**/__pycache__/
