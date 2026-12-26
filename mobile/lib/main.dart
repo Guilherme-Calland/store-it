@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:mobile/core/supabase/supabase_bootstrap.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SupabaseBootstrap.initialize();
   runApp(const StoreItApp());
 }
 

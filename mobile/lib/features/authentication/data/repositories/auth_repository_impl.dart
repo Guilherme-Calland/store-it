@@ -1,7 +1,7 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' hide User;
 
 import 'package:mobile/features/authentication/data/data_sources/auth_remote_data_source.dart';
+import 'package:mobile/features/authentication/data/errors/auth_data_source_exception.dart';
 import 'package:mobile/features/authentication/data/dtos/auth_user_dto.dart';
 import 'package:mobile/features/authentication/domain/entities/user.dart';
 import 'package:mobile/features/authentication/domain/failures/auth_failure.dart';
@@ -37,7 +37,7 @@ final class AuthRepositoryImpl implements AuthRepository {
     try {
       await _dataSource.signOut();
       return const Right(unit);
-    } on AuthException catch (error) {
+    } on AuthDataSourceException catch (error) {
       return Left(AuthFailure(error.message));
     } catch (error) {
       return Left(AuthFailure(error.toString()));
@@ -53,7 +53,7 @@ final class AuthRepositoryImpl implements AuthRepository {
       }
 
       return Some(_toUser(userDTO));
-    } on AuthException {
+    } on AuthDataSourceException {
       return const None();
     }
   }
@@ -64,7 +64,7 @@ final class AuthRepositoryImpl implements AuthRepository {
     try {
       final userDTO = await callBack();
       return Right(_toUser(userDTO));
-    } on AuthException catch (error) {
+    } on AuthDataSourceException catch (error) {
       return Left(AuthFailure(error.message));
     } catch (error) {
       return Left(AuthFailure(error.toString()));

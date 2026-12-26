@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 import 'package:mobile/features/authentication/data/data_sources/auth_remote_data_source.dart';
+import 'package:mobile/features/authentication/data/errors/auth_data_source_exception.dart';
 import 'package:mobile/features/authentication/data/dtos/auth_user_dto.dart';
 import 'package:mobile/features/authentication/data/repositories/auth_repository_impl.dart';
 import 'package:mobile/features/authentication/domain/entities/user.dart';
@@ -42,7 +42,7 @@ void main() {
     test('returns failure when sign in fails', () async {
       // Arrange
       when(() => remote.signIn(login: login, password: password))
-          .thenThrow(const AuthException('Invalid credentials'));
+          .thenThrow(const AuthDataSourceException('Invalid credentials'));
 
       // Act
       final result = await repository.signIn(login: login, password: password);
@@ -73,7 +73,7 @@ void main() {
     test('returns failure when sign up fails', () async {
       // Arrange
       when(() => remote.signUp(login: login, password: password))
-          .thenThrow(const AuthException('Email already in use'));
+          .thenThrow(const AuthDataSourceException('Email already in use'));
 
       // Act
       final result = await repository.signUp(login: login, password: password);
@@ -103,7 +103,7 @@ void main() {
     test('returns failure when sign out fails', () async {
       // Arrange
       when(() => remote.signOut())
-          .thenThrow(const AuthException('Could not sign out'));
+          .thenThrow(const AuthDataSourceException('Could not sign out'));
 
       // Act
       final result = await repository.signOut();

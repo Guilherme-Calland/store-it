@@ -1,39 +1,41 @@
-@Tags(['integration', 'supabase'])
+@Tags(['integration', 'api'])
 library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:mobile/core/config/supabase_config.dart';
-import 'package:mobile/core/config/supabase_integration_config.dart';
-import 'package:mobile/core/supabase/supabase_bootstrap.dart';
-import 'package:mobile/features/authentication/data/data_sources/supabase_auth_remote_data_source.dart';
+import 'package:mobile/core/config/api_config.dart';
+import 'package:mobile/core/config/api_integration_config.dart';
+import 'package:mobile/features/authentication/data/data_sources/api_auth_remote_data_source.dart';
 import 'package:mobile/features/authentication/data/repositories/auth_repository_impl.dart';
+import 'package:mobile/features/authentication/data/session/auth_session_storage.dart';
 import 'package:mobile/features/authentication/domain/entities/user.dart';
 
-/// Live Supabase auth flow (no UI). Run:
+/// Live Render API auth flow (no UI). Run:
 ///
 /// ```bash
 /// flutter test test/integration --dart-define-from-file=dart_defines.json
 /// ```
-///
-/// Turn off **Confirm email** in Supabase Auth for local runs.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  if (!SupabaseIntegrationConfig.isConfigured) {
+  if (!ApiIntegrationConfig.isConfigured) {
     return;
   }
 
   late AuthRepositoryImpl repository;
   late String login;
+  late AuthSessionStorage sessionStorage;
 
   const password = '123456';
 
-  setUpAll(() async {
-    SupabaseConfig.ensureConfigured();
-    await SupabaseBootstrap.initialize();
+  setUpAll(() {
+    ApiConfig.ensureConfigured();
+    sessionStorage = AuthSessionStorage();
     repository = AuthRepositoryImpl(
-      SupabaseAuthRemoteDataSource(SupabaseBootstrap.client),
+      ApiAuthRemoteDataSource(
+        baseUrl: ApiConfig.baseUrl,
+        sessionStorage: sessionStorage,
+      ),
     );
   });
 
@@ -48,7 +50,7 @@ void main() {
     }
   });
 
-  Future<void> ensureSignedUp() async {
+  Future<void> ensureRegistered() async {
     final result = await repository.signUp(login: login, password: password);
     expect(
       result.isRight(),
@@ -57,13 +59,11 @@ void main() {
     );
   }
 
-  test('sign up returns a user', () async {
-    // Act
+  test('register returns a user', () async {
     final result = await repository.signUp(login: login, password: password);
 
-    // Assert
     result.fold(
-      (failure) => fail('expected sign up to succeed: ${failure.message}'),
+      (failure) => fail('expected register to succeed: ${failure.message}'),
       (user) {
         expect(user.login, login);
         expect(user.id, isNotEmpty);
@@ -71,17 +71,14 @@ void main() {
     );
   });
 
-  test('sign in returns a user after sign up', () async {
-    // Arrange
-    await ensureSignedUp();
+  test('login returns a user after register', () async {
+    await ensureRegistered();
     await repository.signOut();
 
-    // Act
     final result = await repository.signIn(login: login, password: password);
 
-    // Assert
     result.fold(
-      (failure) => fail('expected sign in to succeed: ${failure.message}'),
+      (failure) => fail('expected login to succeed: ${failure.message}'),
       (user) {
         expect(user.login, login);
         expect(user.id, isNotEmpty);
@@ -89,9 +86,8 @@ void main() {
     );
   });
 
-  test('current user is some after sign in and none after sign out', () async {
-    // Arrange
-    await ensureSignedUp();
+  test('current user is some after login and none after sign out', () async {
+    await ensureRegistered();
     final signIn = await repository.signIn(login: login, password: password);
     expect(
       signIn.isRight(),
@@ -99,12 +95,10 @@ void main() {
       reason: signIn.fold((f) => f.message, (_) => ''),
     );
 
-    // Act
     final whileSignedIn = await repository.currentUser();
     final signOut = await repository.signOut();
     final whileSignedOut = await repository.currentUser();
 
-    // Assert
     expect(signOut.isRight(), true);
     expect(whileSignedIn, isA<Some<User>>());
     whileSignedIn.fold(

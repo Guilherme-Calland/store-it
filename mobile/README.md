@@ -1,13 +1,28 @@
 # Store it (mobile)
 
-Flutter app for the household catalog. Auth domain and data layers call Supabase directly.
+Flutter app for the household catalog. Auth data layer calls the [Render API](../api/) (`/api/v1/auth/login` and `/register`).
 
-## Immediate next step: login and register
+## Configuration
 
-After the [API](../api/) is deployed and checked in Postman (see [repo README](../README.md)), implement the **presentation** flow here:
+Copy `dart_defines.example.json` to `dart_defines.json` and set `API_BASE_URL` to your deployed API (no trailing slash).
 
-- Sign-in and sign-up screens
-- Wire to `SignIn`, `SignUp`, `GetCurrentUser`, and `SignOut` use cases
-- Initialize Supabase in `main` via `SupabaseBootstrap` and `dart_defines.json` (see `dart_defines.example.json`)
+## Tests
 
-Integration tests: `flutter test test/integration --dart-define-from-file=dart_defines.json`
+Unit tests (no network):
+
+```bash
+flutter test test/features
+```
+
+Live API auth flow (data layer, no UI):
+
+```bash
+flutter test test/integration --dart-define-from-file=dart_defines.json
+```
+
+Requires `dart_defines.json` with `API_BASE_URL` (copy from `dart_defines.example.json`).
+
+## Next steps
+
+1. **Login and register UI** — Wire sign-in and sign-up screens to `SignIn`, `SignUp`, `GetCurrentUser`, and `SignOut` with `ApiAuthRemoteDataSource` and `ApiConfig.baseUrl`.
+2. **Widget tests** — After the screens exist, add `testWidgets` for auth UI (mocked use cases/repository; not part of the integration command above).
